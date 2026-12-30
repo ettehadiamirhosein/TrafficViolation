@@ -1,0 +1,41 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "خانه";
+}
+
+<header class="page-heading home-heading">
+    <h1 class="page-title">سامانه استعلام تخلفات رانندگی</h1>
+    <p class="page-description">
+        ثبت و ویرایش اطلاعات افراد، خودروها و تخلفات؛ مشاهده سوابق تخلف و جمع جریمه‌ها.
+    </p>
+</header>
+
+<section aria-labelledby="quick-access-title">
+    <h2 id="quick-access-title" class="section-title">دسترسی به بخش‌ها</h2>
+    <div class="access-grid">
+        <a class="quick-card" asp-page="/People">
+            <h3 class="quick-title">مدیریت افراد</h3>
+            <p class="quick-description">ثبت شخص جدید، جستجو با کد ملی و ویرایش مشخصات و تصویر.</p>
+        </a>
+        <a class="quick-card" asp-page="/Cars">
+            <h3 class="quick-title">مدیریت خودروها</h3>
+            <p class="quick-description">ثبت خودرو، جستجو با شماره پلاک و ویرایش نوع خودرو و سال ساخت.</p>
+        </a>
+        <a class="quick-card" asp-page="/Violations/Register">
+            <h3 class="quick-title">مدیریت تخلفات</h3>
+            <p class="quick-description">ثبت تخلف جدید یا ویرایش نوع تخلف و مبلغ جریمه.</p>
+        </a>
+        <a class="quick-card" asp-page="/Violations/Inquiry">
+            <h3 class="quick-title">استعلام تخلفات</h3>
+            <p class="quick-description">مشاهده سوابق و جمع جریمه‌ها با کد ملی، بازه تاریخ یا شماره پلاک.</p>
+        </a>
+    </div>
+</section>
+
+<p class="database-status mt-4 mb-0">
+    <strong>وضعیت پایگاه داده:</strong>
+    <span class="@(Model.ConnectionTest.IsConnected ? "status-ok" : "status-error")">
+        @(Model.ConnectionTest.IsConnected ? "متصل" : "اتصال برقرار نیست")
+    </span>
+</p>

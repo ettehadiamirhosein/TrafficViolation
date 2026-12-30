@@ -1,0 +1,27 @@
+# سامانه استعلام تخلفات رانندگی
+
+پروژهٔ درس پایگاه داده با **ASP.NET Core Razor Pages، .NET 10، ADO.NET و SQL Server**. سامانه امکان ثبت و ویرایش افراد، خودروها و تخلفات و استعلام سوابق با کد ملی، بازهٔ تاریخ یا شمارهٔ پلاک را فراهم می‌کند.
+
+| مسیر | محتوا |
+| --- | --- |
+| [`TrafficViolation.Web/`](TrafficViolation.Web/) | کد وب‌سایت و دستورهای پارامتری SQL در Repositoryها |
+| [`database/Scripts/`](database/Scripts/) | ساخت پایگاه، جدول‌ها، محدودیت‌ها و داده‌های نمونه |
+| [`database/Queries/`](database/Queries/) | یک فایل SQL برای هر یک از پنج خواستهٔ پروژه |
+| [`docs/`](docs/) | مستندات طراحی پایگاه داده |
+| [`phase5-screenshots/`](phase5-screenshots/) | تصاویر واقعی رابط کاربری |
+| [`TrafficViolation-Final-Report.docx`](TrafficViolation-Final-Report.docx) | گزارش نهایی Word و شواهد آزمون |
+
+## اجرای محلی
+
+به ‎.NET 10 SDK و SQL Server نیاز است. برای راه‌اندازی روی یک SQL Server تازه، با SSMS فایل‌های `database/Scripts/` را از `01` تا `04` به‌ترتیب اجرا کنید. اگر `TrafficViolationDB` از قبل ایجاد شده است، لازم نیست اسکریپت‌های راه‌اندازی و داده‌های نمونه را دوباره اجرا کنید.
+
+از ریشهٔ مخزن، نام سرور را مطابق محیط خود تنظیم کنید. `localhost` در این نمونه برای یک نمونهٔ پیش‌فرض محلی است؛ برای SQL Server Express ممکن است `localhost\SQLEXPRESS` لازم باشد. حساب ویندوز اجراکنندهٔ برنامه باید به پایگاه دسترسی داشته باشد.
+
+```powershell
+$env:Database__ConnectionString = 'Server=localhost;Database=TrafficViolationDB;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;'
+dotnet run --project .\TrafficViolation.Web\TrafficViolation.Web.csproj --launch-profile http
+```
+
+سپس [http://localhost:5067](http://localhost:5067) را باز کنید. رشتهٔ اتصال بالا نمونهٔ محیط محلی است و `TrustServerCertificate=True` برای همان محیط توسعه در نظر گرفته شده است.
+
+فایل‌های `01_InsertOperations.sql` و `02_UpdateOperations.sql` در `database/Queries/` نمونهٔ عملیات نوشتن هستند و برای مشاهدهٔ داده‌ها لازم نیست اجرا شوند. سه فایل بعدی، نمونه‌های استعلام خواندنی‌اند.

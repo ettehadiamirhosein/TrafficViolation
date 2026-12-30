@@ -1,0 +1,23 @@
+# .NET and Visual Studio output
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+
+# Machine-specific settings and local data
+/TrafficViolation.Web/appsettings.Development.json
+.env
+.env.*
+*.pfx
+*.mdf
+*.ldf
+*.bak
+
+# Local logs and Office lock files
+*.log
+~$*
+
+# Earlier report versions; the final Word report is tracked.
+/TrafficViolation-Database-Report.docx
+/TrafficViolation-Database-Report.pdf
