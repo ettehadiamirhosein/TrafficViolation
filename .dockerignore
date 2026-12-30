@@ -1,0 +1,9 @@
+.git
+**/bin
+**/obj
+**/.vs
+**/*.user
+**/*.suo
+**/.env*
+**/appsettings.Development.json
+**/secrets.json

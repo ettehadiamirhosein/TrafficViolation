@@ -25,3 +25,9 @@ dotnet run --project .\TrafficViolation.Web\TrafficViolation.Web.csproj --launch
 سپس [http://localhost:5067](http://localhost:5067) را باز کنید. رشتهٔ اتصال بالا نمونهٔ محیط محلی است و `TrustServerCertificate=True` برای همان محیط توسعه در نظر گرفته شده است.
 
 فایل‌های `01_InsertOperations.sql` و `02_UpdateOperations.sql` در `database/Queries/` نمونهٔ عملیات نوشتن هستند و برای مشاهدهٔ داده‌ها لازم نیست اجرا شوند. سه فایل بعدی، نمونه‌های استعلام خواندنی‌اند.
+
+## استقرار در Vercel
+
+این پروژه با `Dockerfile` ریشه و پیش‌تنظیم [Container Runtime](https://vercel.com/docs/functions/runtimes/container) روی پورت ۸۰ اجرا می‌شود. در Vercel، ریشهٔ پروژه را همان ریشهٔ مخزن قرار دهید و `Database__ConnectionString` را در Environment Variables با رشتهٔ اتصال یک SQL Server میزبانی‌شده تنظیم کنید. اتصال Windows Authentication به SQL Server روی کامپیوتر محلی از Vercel قابل استفاده نیست.
+
+برای نمایش عمومی، از پایگاه جداگانه با داده‌های نمونه استفاده کنید: صفحه‌های مدیریتی این پروژه ورود کاربری ندارند. برای ساخت پایگاه نمونه، چهار اسکریپت `database/Scripts/` را روی یک SQL Server آزمایشی تازه اجرا کنید و اطلاعات اتصال را در مخزن ذخیره نکنید.
