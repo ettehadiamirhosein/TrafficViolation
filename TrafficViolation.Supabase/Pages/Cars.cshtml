@@ -1,0 +1,136 @@
+@page
+@model CarsModel
+@{
+    ViewData["Title"] = "مدیریت خودروها";
+}
+
+<section class="page-heading">
+    <h1 class="page-title mb-2">مدیریت خودروها</h1>
+    <p class="page-description mb-0">
+        ثبت خودروی جدید، جستجو بر اساس شماره پلاک و ویرایش نوع خودرو و سال ساخت.
+    </p>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success app-alert" role="status">@Model.SuccessMessage</div>
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger app-alert" role="alert">
+        <div class="fw-bold mb-1">لطفاً موارد زیر را بررسی کنید:</div>
+        <ul class="mb-0">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<section class="panel-card mb-4">
+    <h2 class="panel-title">جستجوی خودرو</h2>
+    <p class="panel-subtitle">شماره پلاک را وارد کنید تا اطلاعات خودرو نمایش داده شود.</p>
+    <form method="get" asp-page="/Cars" class="row g-3 align-items-end">
+        <div class="col-12 col-sm-8 col-lg-6">
+            <label class="form-label" for="searchPlateNumber">شماره پلاک</label>
+            <input class="form-control plate-input" id="searchPlateNumber" name="plateNumber"
+                   value="@Model.SearchedPlateNumber" maxlength="20" autocomplete="off"
+                   placeholder="12ب345-67" dir="ltr" />
+        </div>
+        <div class="col-12 col-sm-4 col-lg-auto">
+            <button type="submit" class="btn btn-search w-100">جستجو</button>
+        </div>
+    </form>
+</section>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        @if (Model.FoundCar is not null)
+        {
+            <section class="panel-card">
+                <h2 class="panel-title">اطلاعات خودرو</h2>
+                <p class="panel-subtitle">شماره پلاک، نوع خودرو و سال ساخت</p>
+
+                <dl class="info-list mb-4">
+                    <dt>شماره پلاک</dt>
+                    <dd><bdo class="plate-number" dir="ltr">@Model.FoundCar.PlateNumber</bdo></dd>
+                    <dt>نوع خودرو</dt>
+                    <dd>@Model.FoundCar.VehicleType</dd>
+                    <dt>سال ساخت</dt>
+                    <dd><bdi class="mono-ltr" dir="ltr">@Model.FoundCar.ManufactureYear</bdi></dd>
+                </dl>
+
+                <form method="post" asp-page-handler="Update" class="border-top pt-4">
+                    <h3 class="form-section-title">ویرایش اطلاعات</h3>
+                    <p class="panel-subtitle">شماره پلاک قابل تغییر نیست.</p>
+                    <input type="hidden" asp-for="EditInput.PlateNumber" />
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" asp-for="EditInput.VehicleType">نوع خودرو</label>
+                            <input class="form-control" asp-for="EditInput.VehicleType" maxlength="50" autocomplete="off" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" asp-for="EditInput.ManufactureYear">سال ساخت</label>
+                            <input class="form-control" asp-for="EditInput.ManufactureYear" inputmode="numeric"
+                                   autocomplete="off" dir="ltr" aria-describedby="edit-year-help" />
+                            <div class="form-text" id="edit-year-help">
+                                عدد صحیح از <bdi dir="ltr">−۳۲۷۶۸</bdi> تا <bdi dir="ltr">۳۲۷۶۷</bdi>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-edit mt-3">ذخیره تغییرات</button>
+                </form>
+            </section>
+        }
+        else if (Model.SearchedPlateNumber is null)
+        {
+            <section class="panel-card">
+                <h2 class="panel-title">اطلاعات خودرو</h2>
+                <div class="empty-state mt-3">
+                    برای مشاهده یا ویرایش اطلاعات، شماره پلاک خودرو را جستجو کنید.
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="panel-card">
+            <h2 class="panel-title">ثبت خودروی جدید</h2>
+            <p class="panel-subtitle">اطلاعات خودروی جدید را وارد کنید؛ شماره پلاک پس از ثبت قابل تغییر نیست.</p>
+
+            <form method="post" asp-page-handler="Register" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" asp-for="RegisterInput.PlateNumber">
+                        شماره پلاک <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control plate-input" asp-for="RegisterInput.PlateNumber" maxlength="20"
+                           autocomplete="off" placeholder="12ب345-67" dir="ltr" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="RegisterInput.VehicleType">
+                        نوع خودرو <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.VehicleType" maxlength="50"
+                           autocomplete="off" placeholder="پژو 206" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="RegisterInput.ManufactureYear">
+                        سال ساخت <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.ManufactureYear" inputmode="numeric"
+                           autocomplete="off" dir="ltr" placeholder="2020" aria-describedby="register-year-help" />
+                    <div class="form-text" id="register-year-help">
+                        عدد صحیح از <bdi dir="ltr">−۳۲۷۶۸</bdi> تا <bdi dir="ltr">۳۲۷۶۷</bdi>.
+                    </div>
+                </div>
+                <div class="col-12 d-grid">
+                    <button type="submit" class="btn btn-brand">ثبت خودرو</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>

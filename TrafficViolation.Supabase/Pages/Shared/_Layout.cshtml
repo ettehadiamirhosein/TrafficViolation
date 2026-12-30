@@ -1,0 +1,85 @@
+﻿@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? string.Empty;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="سامانه استعلام تخلفات رانندگی" />
+    <title>@ViewData["Title"] | سامانه استعلام تخلفات رانندگی (نسخهٔ نمایشی Supabase)</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link visually-hidden-focusable" href="#main-content">رفتن به محتوای اصلی</a>
+    <div class="app-shell">
+        <header class="site-header">
+            <nav class="navbar navbar-expand-lg navbar-dark" aria-label="منوی اصلی">
+                <div class="container">
+                    <a class="navbar-brand" asp-page="/Index">سامانه تخلفات رانندگی</a>
+
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#mainNavigation" aria-controls="mainNavigation"
+                            aria-expanded="false" aria-label="باز و بسته کردن منو">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNavigation">
+                        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                            <li class="nav-item">
+                                <a class="nav-link @(currentPage == "/Index" ? "active" : string.Empty)"
+                                   aria-current="@(currentPage == "/Index" ? "page" : null)"
+                                   asp-page="/Index">خانه</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentPage == "/People" ? "active" : string.Empty)"
+                                   aria-current="@(currentPage == "/People" ? "page" : null)"
+                                   asp-page="/People">مدیریت افراد</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentPage == "/Cars" ? "active" : string.Empty)"
+                                   aria-current="@(currentPage == "/Cars" ? "page" : null)"
+                                   asp-page="/Cars">مدیریت خودروها</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentPage == "/Violations/Register" ? "active" : string.Empty)"
+                                   aria-current="@(currentPage == "/Violations/Register" ? "page" : null)"
+                                   asp-page="/Violations/Register">مدیریت تخلفات</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentPage == "/Violations/Inquiry" ? "active" : string.Empty)"
+                                   aria-current="@(currentPage == "/Violations/Inquiry" ? "page" : null)"
+                                   asp-page="/Violations/Inquiry">استعلام تخلفات</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="edition-strip" role="note">
+            <div class="container">
+                <strong>نسخهٔ دوم — نمایشی:</strong>
+                این سایت نسخهٔ نمایشی متصل به Supabase (PostgreSQL) است و نسخهٔ اصلی پروژه نیست.
+            </div>
+        </div>
+
+        <main id="main-content" tabindex="-1" class="container page-content">
+            @RenderBody()
+        </main>
+
+        <footer class="site-footer">
+            <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <span>سامانه استعلام تخلفات رانندگی</span>
+                <span>نسخهٔ دوم — نمایشی (Supabase / PostgreSQL)</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

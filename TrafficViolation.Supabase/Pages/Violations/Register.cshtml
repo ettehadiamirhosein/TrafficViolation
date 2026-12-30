@@ -1,0 +1,173 @@
+@page
+@using TrafficViolation.Supabase.Infrastructure.Validation
+@model TrafficViolation.Supabase.Pages.Violations.RegisterModel
+@{
+    ViewData["Title"] = "مدیریت تخلفات";
+}
+
+<section class="page-heading">
+    <h1 class="page-title mb-2">ثبت و ویرایش تخلف</h1>
+    <p class="page-description mb-0">
+        تخلف جدید ثبت کنید یا تخلفی را پیدا کنید و نوع تخلف و مبلغ جریمه را تغییر دهید.
+    </p>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success app-alert" role="status">@Model.SuccessMessage</div>
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger app-alert" role="alert">
+        <div class="fw-bold mb-1">لطفاً موارد زیر را بررسی کنید:</div>
+        <ul class="mb-0">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<datalist id="peopleOptions">
+    @foreach (var person in Model.People)
+    {
+        <option value="@person.NationalId">@person.FirstName @person.LastName</option>
+    }
+</datalist>
+
+<datalist id="carsOptions">
+    @foreach (var car in Model.Cars)
+    {
+        <option value="@car.PlateNumber">@car.VehicleType (@car.ManufactureYear)</option>
+    }
+</datalist>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <section class="panel-card">
+            <h2 class="panel-title">ثبت تخلف جدید</h2>
+            <p class="panel-subtitle">
+                شخص و خودرو باید از قبل در سامانه ثبت شده باشند. می‌توانید شناسه را تایپ کنید یا از فهرست پیشنهادها انتخاب کنید.
+            </p>
+
+            <form method="post" asp-page-handler="Register" class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="RegisterInput.PersonNationalId">
+                        کد ملی شخص <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.PersonNationalId" list="peopleOptions"
+                           inputmode="numeric" maxlength="10" autocomplete="off" dir="ltr" placeholder="0012345678" />
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="RegisterInput.PlateNumber">
+                        شماره پلاک خودرو <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control plate-input" asp-for="RegisterInput.PlateNumber" list="carsOptions"
+                           maxlength="20" autocomplete="off" placeholder="12ب345-67" dir="ltr" />
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="RegisterInput.ViolationDateTime">
+                        تاریخ و ساعت تخلف (میلادی) <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.ViolationDateTime" type="datetime-local"
+                           step="0.001" dir="ltr" aria-describedby="register-violation-time-help" />
+                    <div class="form-text" id="register-violation-time-help">تاریخ و ساعت با دقت میلی‌ثانیه ثبت می‌شود.</div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="RegisterInput.ViolationType">
+                        نوع تخلف <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.ViolationType" maxlength="100"
+                           autocomplete="off" placeholder="سرعت غیرمجاز" />
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" asp-for="RegisterInput.FineAmount">
+                        مبلغ جریمه <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.FineAmount" inputmode="decimal"
+                           autocomplete="off" dir="ltr" placeholder="2500000.00" aria-describedby="register-fine-help" />
+                    <div class="form-text" id="register-fine-help">صفر یا بیشتر؛ حداکثر ۱۰ رقم پیش از ممیز و ۲ رقم پس از آن.</div>
+                </div>
+                <div class="col-12 d-grid">
+                    <button type="submit" class="btn btn-brand">ثبت تخلف</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="panel-card">
+            <h2 class="panel-title">بازیابی تخلف برای ویرایش</h2>
+            <p class="panel-subtitle">
+                کد ملی شخص، شماره پلاک و تاریخ و ساعت دقیق تخلف را وارد کنید.
+            </p>
+
+            <form method="post" asp-page-handler="Find" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" asp-for="LookupInput.PersonNationalId">کد ملی شخص</label>
+                    <input class="form-control" asp-for="LookupInput.PersonNationalId" list="peopleOptions"
+                           inputmode="numeric" maxlength="10" autocomplete="off" dir="ltr" placeholder="0012345678" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="LookupInput.PlateNumber">شماره پلاک خودرو</label>
+                    <input class="form-control plate-input" asp-for="LookupInput.PlateNumber" list="carsOptions"
+                           maxlength="20" autocomplete="off" placeholder="12ب345-67" dir="ltr" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="LookupInput.ViolationDateTime">تاریخ و ساعت تخلف (میلادی)</label>
+                    <input class="form-control" asp-for="LookupInput.ViolationDateTime" type="datetime-local"
+                           step="0.001" dir="ltr" aria-describedby="lookup-violation-time-help" />
+                    <div class="form-text" id="lookup-violation-time-help">ساعت را مطابق زمان ثبت‌شده، تا دقت میلی‌ثانیه، وارد کنید.</div>
+                </div>
+                <div class="col-12 d-grid">
+                    <button type="submit" class="btn btn-search">بازیابی تخلف</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+@if (Model.FoundViolation is not null)
+{
+    <section class="panel-card mt-4">
+        <h2 class="panel-title">تخلف یافت‌شده</h2>
+        <p class="panel-subtitle">کد ملی، شماره پلاک و زمان تخلف ثابت‌اند؛ نوع تخلف و مبلغ جریمه را می‌توانید تغییر دهید.</p>
+
+        <dl class="info-list mb-4">
+            <dt>کد ملی شخص</dt>
+            <dd><bdi class="mono-ltr" dir="ltr">@Model.FoundViolation.PersonNationalId</bdi></dd>
+            <dt>شماره پلاک خودرو</dt>
+            <dd><bdo class="plate-number" dir="ltr">@Model.FoundViolation.PlateNumber</bdo></dd>
+            <dt>تاریخ و ساعت تخلف (میلادی)</dt>
+            <dd><bdi class="mono-ltr" dir="ltr">@InputValidation.FormatDateTimeDisplay(Model.FoundViolation.ViolationDateTime)</bdi></dd>
+            <dt>نوع تخلف فعلی</dt>
+            <dd>@Model.FoundViolation.ViolationType</dd>
+            <dt>مبلغ جریمه فعلی</dt>
+            <dd><bdi class="mono-ltr" dir="ltr">@InputValidation.FormatFineAmount(Model.FoundViolation.FineAmount)</bdi></dd>
+        </dl>
+
+        <form method="post" asp-page-handler="Update" class="border-top pt-4">
+            <h3 class="form-section-title">ویرایش نوع تخلف و مبلغ جریمه</h3>
+            <input type="hidden" asp-for="EditInput.PersonNationalId" />
+            <input type="hidden" asp-for="EditInput.PlateNumber" />
+            <input type="hidden" asp-for="EditInput.ViolationDateTime" />
+
+            <div class="row g-3">
+                <div class="col-12 col-md-7">
+                    <label class="form-label" asp-for="EditInput.ViolationType">نوع تخلف</label>
+                    <input class="form-control" asp-for="EditInput.ViolationType" maxlength="100" autocomplete="off" />
+                </div>
+                <div class="col-12 col-md-5">
+                    <label class="form-label" asp-for="EditInput.FineAmount">مبلغ جریمه</label>
+                    <input class="form-control" asp-for="EditInput.FineAmount" inputmode="decimal"
+                           autocomplete="off" dir="ltr" aria-describedby="edit-fine-help" />
+                    <div class="form-text" id="edit-fine-help">صفر یا بیشتر؛ حداکثر ۱۰ رقم پیش از ممیز و ۲ رقم پس از آن.</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-edit mt-3">ذخیره تغییرات</button>
+        </form>
+    </section>
+}

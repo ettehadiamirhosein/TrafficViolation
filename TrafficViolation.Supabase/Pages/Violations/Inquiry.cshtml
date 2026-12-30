@@ -1,0 +1,291 @@
+@page
+@using TrafficViolation.Supabase.Infrastructure.Validation
+@model TrafficViolation.Supabase.Pages.Violations.InquiryModel
+@{
+    ViewData["Title"] = "استعلام تخلفات";
+}
+
+<section class="page-heading">
+    <h1 class="page-title mb-2">استعلام تخلفات</h1>
+    <p class="page-description mb-0">
+        مشاهده سوابق تخلف بر اساس کد ملی، کد ملی و بازه تاریخ میلادی، یا شماره پلاک خودرو.
+    </p>
+</section>
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger app-alert" role="alert">
+        <div class="fw-bold mb-1">لطفاً موارد زیر را بررسی کنید:</div>
+        <ul class="mb-0">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<ul class="nav nav-pills inquiry-tabs mb-4" id="inquiryTabs" role="tablist" aria-label="روش استعلام">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(Model.ActiveTab == "person" ? "active" : string.Empty)"
+                id="person-tab" data-bs-toggle="tab" data-bs-target="#person-pane"
+                type="button" role="tab" aria-controls="person-pane"
+                aria-selected="@(Model.ActiveTab == "person" ? "true" : "false")">
+            ۱. استعلام با کد ملی
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(Model.ActiveTab == "date" ? "active" : string.Empty)"
+                id="date-tab" data-bs-toggle="tab" data-bs-target="#date-pane"
+                type="button" role="tab" aria-controls="date-pane"
+                aria-selected="@(Model.ActiveTab == "date" ? "true" : "false")">
+            ۲. استعلام با کد ملی و بازه تاریخ
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link @(Model.ActiveTab == "plate" ? "active" : string.Empty)"
+                id="plate-tab" data-bs-toggle="tab" data-bs-target="#plate-pane"
+                type="button" role="tab" aria-controls="plate-pane"
+                aria-selected="@(Model.ActiveTab == "plate" ? "true" : "false")">
+            ۳. استعلام با شماره پلاک
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="inquiryTabsContent">
+    <div class="tab-pane @(Model.ActiveTab == "person" ? "active" : string.Empty)"
+         id="person-pane" role="tabpanel" aria-labelledby="person-tab">
+        <section class="panel-card">
+            <h2 class="panel-title">استعلام با کد ملی</h2>
+            <p class="panel-subtitle">مشخصات شخص، تصویر او و جمع جریمه به تفکیک هر پلاک نمایش داده می‌شود.</p>
+
+            <form method="post" asp-page-handler="SearchByPerson" class="row g-3 align-items-end">
+                <div class="col-12 col-sm-8 col-lg-6">
+                    <label class="form-label" asp-for="PersonInput.NationalId">کد ملی</label>
+                    <input class="form-control" asp-for="PersonInput.NationalId" inputmode="numeric"
+                           maxlength="10" autocomplete="off" dir="ltr" placeholder="0012345678" />
+                </div>
+                <div class="col-12 col-sm-4 col-lg-auto">
+                    <button type="submit" class="btn btn-search w-100">استعلام</button>
+                </div>
+            </form>
+        </section>
+
+        @if (Model.PersonResult is not null)
+        {
+            <section class="panel-card mt-4">
+                <h2 class="panel-title mb-3">اطلاعات شخص</h2>
+                <div class="profile-block mb-4">
+                    <div class="profile-media">
+                        @if (Model.PersonResult.ImageDataUrl is not null)
+                        {
+                            <img src="@Model.PersonResult.ImageDataUrl"
+                                 alt="تصویر @Model.PersonResult.Person.FullName" class="person-image" />
+                        }
+                        else
+                        {
+                            <div class="image-placeholder">
+                                <span>بدون تصویر</span>
+                            </div>
+                        }
+                    </div>
+
+                    <dl class="info-list mb-0">
+                        <dt>نام و نام خانوادگی</dt>
+                        <dd>@Model.PersonResult.Person.FullName</dd>
+                        <dt>کد ملی</dt>
+                        <dd><bdi class="mono-ltr" dir="ltr">@Model.PersonResult.Person.NationalId</bdi></dd>
+                    </dl>
+                </div>
+
+                @if (Model.PersonResult.PlateSummaries.Count == 0)
+                {
+                    <div class="empty-state">برای این شخص تخلفی ثبت نشده است.</div>
+                }
+                else
+                {
+                    <h3 class="form-section-title" id="person-results-title">پلاک‌های دارای تخلف و جمع جریمه</h3>
+                    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="person-results-title">
+                        <table class="table result-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">شماره پلاک</th>
+                                    <th scope="col">تعداد تخلف</th>
+                                    <th scope="col">جمع جریمه</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.PersonResult.PlateSummaries)
+                                {
+                                    <tr>
+                                        <td><bdo class="plate-number" dir="ltr">@item.PlateNumber</bdo></td>
+                                        <td><bdi class="mono-ltr" dir="ltr">@item.ViolationCount</bdi></td>
+                                        <td><bdi class="mono-ltr" dir="ltr">@InputValidation.FormatFineAmount(item.TotalFine)</bdi></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    </div>
+
+    <div class="tab-pane @(Model.ActiveTab == "date" ? "active" : string.Empty)"
+         id="date-pane" role="tabpanel" aria-labelledby="date-tab">
+        <section class="panel-card">
+            <h2 class="panel-title">استعلام با کد ملی و بازه تاریخ</h2>
+            <p class="panel-subtitle">
+                تاریخ شروع و تاریخ پایان هر دو شامل کل روز هستند؛ تاریخ‌ها میلادی هستند.
+            </p>
+
+            <form method="post" asp-page-handler="SearchByDateRange" class="row g-3 align-items-end">
+                <div class="col-12 col-lg-4">
+                    <label class="form-label" asp-for="DateRangeInput.NationalId">کد ملی</label>
+                    <input class="form-control" asp-for="DateRangeInput.NationalId" inputmode="numeric"
+                           maxlength="10" autocomplete="off" dir="ltr" placeholder="0012345678" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" asp-for="DateRangeInput.FromDate">از تاریخ (میلادی)</label>
+                    <input class="form-control" asp-for="DateRangeInput.FromDate" type="date" dir="ltr" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label class="form-label" asp-for="DateRangeInput.ToDate">تا تاریخ (میلادی)</label>
+                    <input class="form-control" asp-for="DateRangeInput.ToDate" type="date" dir="ltr" />
+                </div>
+                <div class="col-12 col-lg-2 d-grid">
+                     <button type="submit" class="btn btn-search">استعلام</button>
+                </div>
+            </form>
+        </section>
+
+        @if (Model.DateRangeResult is not null)
+        {
+            <section class="panel-card mt-4">
+                <h2 class="panel-title">@Model.DateRangeResult.Person.FullName</h2>
+                <dl class="info-list mb-3">
+                    <dt>کد ملی</dt>
+                    <dd><bdi class="mono-ltr" dir="ltr">@Model.DateRangeResult.Person.NationalId</bdi></dd>
+                    <dt>بازه تاریخ (میلادی)</dt>
+                    <dd>
+                        <bdi class="mono-ltr" dir="ltr">@InputValidation.FormatDate(Model.DateRangeResult.FromDate)</bdi>
+                        تا <bdi class="mono-ltr" dir="ltr">@InputValidation.FormatDate(Model.DateRangeResult.ToDate)</bdi>
+                    </dd>
+                </dl>
+
+                <div class="summary-tiles mb-3">
+                    <div class="summary-tile">
+                        <div class="summary-label">تعداد کل تخلفات</div>
+                        <div class="summary-value"><bdi class="mono-ltr" dir="ltr">@Model.DateRangeResult.TotalCount</bdi></div>
+                    </div>
+                    <div class="summary-tile">
+                        <div class="summary-label">جمع کل جریمه</div>
+                        <div class="summary-value"><bdi class="mono-ltr" dir="ltr">@InputValidation.FormatFineAmount(Model.DateRangeResult.TotalFine)</bdi></div>
+                    </div>
+                </div>
+
+                @if (Model.DateRangeResult.Violations.Count == 0)
+                {
+                    <div class="empty-state">در این بازه تاریخ تخلفی برای این شخص ثبت نشده است.</div>
+                }
+                else
+                {
+                    <h3 class="form-section-title mb-1 mb-md-3" id="date-results-title">تخلفات ثبت‌شده در بازه</h3>
+                    <p class="form-text d-md-none mt-0 mb-2">اگر همهٔ ستون‌ها دیده نمی‌شوند، جدول را افقی پیمایش کنید.</p>
+                    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="date-results-title">
+                        <table class="table result-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">تاریخ و ساعت (میلادی)</th>
+                                    <th scope="col">شماره پلاک</th>
+                                    <th scope="col">نوع تخلف</th>
+                                    <th scope="col">مبلغ جریمه</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.DateRangeResult.Violations)
+                                {
+                                    <tr>
+                                        <td><bdi class="mono-ltr" dir="ltr">@InputValidation.FormatDateTimeDisplay(item.ViolationDateTime)</bdi></td>
+                                        <td><bdo class="plate-number" dir="ltr">@item.PlateNumber</bdo></td>
+                                        <td>@item.ViolationType</td>
+                                        <td><bdi class="mono-ltr" dir="ltr">@InputValidation.FormatFineAmount(item.FineAmount)</bdi></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    </div>
+
+    <div class="tab-pane @(Model.ActiveTab == "plate" ? "active" : string.Empty)"
+         id="plate-pane" role="tabpanel" aria-labelledby="plate-tab">
+        <section class="panel-card">
+            <h2 class="panel-title">استعلام با شماره پلاک</h2>
+            <p class="panel-subtitle">اشخاصی که با این پلاک تخلف کرده‌اند، همراه با تعداد تخلف و جمع جریمه هر شخص.</p>
+
+            <form method="post" asp-page-handler="SearchByPlate" class="row g-3 align-items-end">
+                <div class="col-12 col-sm-8 col-lg-6">
+                    <label class="form-label" asp-for="PlateInput.PlateNumber">شماره پلاک</label>
+                    <input class="form-control plate-input" asp-for="PlateInput.PlateNumber" maxlength="20"
+                           autocomplete="off" placeholder="12ب345-67" dir="ltr" />
+                </div>
+                <div class="col-12 col-sm-4 col-lg-auto">
+                    <button type="submit" class="btn btn-search w-100">استعلام</button>
+                </div>
+            </form>
+        </section>
+
+        @if (Model.PlateResult is not null)
+        {
+            <section class="panel-card mt-4">
+                <h2 class="panel-title mb-3">اطلاعات خودرو</h2>
+                <dl class="info-list mb-4">
+                    <dt>شماره پلاک</dt>
+                    <dd><bdo class="plate-number" dir="ltr">@Model.PlateResult.Car.PlateNumber</bdo></dd>
+                    <dt>نوع خودرو</dt>
+                    <dd>@Model.PlateResult.Car.VehicleType</dd>
+                    <dt>سال ساخت</dt>
+                    <dd><bdi class="mono-ltr" dir="ltr">@Model.PlateResult.Car.ManufactureYear</bdi></dd>
+                </dl>
+
+                @if (Model.PlateResult.PersonSummaries.Count == 0)
+                {
+                    <div class="empty-state">برای این خودرو تخلفی ثبت نشده است.</div>
+                }
+                else
+                {
+                    <h3 class="form-section-title mb-1 mb-md-3" id="plate-results-title">اشخاص دارای تخلف با این پلاک</h3>
+                    <p class="form-text d-md-none mt-0 mb-2">اگر همهٔ ستون‌ها دیده نمی‌شوند، جدول را افقی پیمایش کنید.</p>
+                    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="plate-results-title">
+                        <table class="table result-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">نام</th>
+                                    <th scope="col">نام خانوادگی</th>
+                                    <th scope="col">کد ملی</th>
+                                    <th scope="col">تعداد تخلف</th>
+                                    <th scope="col">جمع جریمه</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.PlateResult.PersonSummaries)
+                                {
+                                    <tr>
+                                        <td>@item.FirstName</td>
+                                        <td>@item.LastName</td>
+                                        <td><bdi class="mono-ltr" dir="ltr">@item.NationalId</bdi></td>
+                                        <td><bdi class="mono-ltr" dir="ltr">@item.ViolationCount</bdi></td>
+                                        <td><bdi class="mono-ltr" dir="ltr">@InputValidation.FormatFineAmount(item.TotalFine)</bdi></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    </div>
+</div>

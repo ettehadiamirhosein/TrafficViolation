@@ -4,7 +4,9 @@
 
 | مسیر | محتوا |
 | --- | --- |
-| [`TrafficViolation.Web/`](TrafficViolation.Web/) | کد وب‌سایت و دستورهای پارامتری SQL در Repositoryها |
+| [`TrafficViolation.Web/`](TrafficViolation.Web/) | کد وب‌سایت اصلی و دستورهای پارامتری SQL در Repositoryها (SQL Server) |
+| [`TrafficViolation.Supabase/`](TrafficViolation.Supabase/) | نسخهٔ دوم و نمایشی سایت با Npgsql و Supabase (PostgreSQL) — نسخهٔ اصلی نیست |
+| [`supabase/`](supabase/) | اسکریپت‌ها و پرس‌وجوهای PostgreSQL برای پایگاه دادهٔ دوم روی Supabase |
 | [`database/Scripts/`](database/Scripts/) | ساخت پایگاه، جدول‌ها، محدودیت‌ها و داده‌های نمونه |
 | [`database/Queries/`](database/Queries/) | یک فایل SQL برای هر یک از پنج خواستهٔ پروژه |
 | [`docs/`](docs/) | مستندات طراحی پایگاه داده |
@@ -31,3 +33,15 @@ dotnet run --project .\TrafficViolation.Web\TrafficViolation.Web.csproj --launch
 این پروژه با `Dockerfile` ریشه و پیش‌تنظیم [Container Runtime](https://vercel.com/docs/functions/runtimes/container) روی پورت ۸۰ اجرا می‌شود. در Vercel، ریشهٔ پروژه را همان ریشهٔ مخزن قرار دهید و `Database__ConnectionString` را در Environment Variables با رشتهٔ اتصال یک SQL Server میزبانی‌شده تنظیم کنید. اتصال Windows Authentication به SQL Server روی کامپیوتر محلی از Vercel قابل استفاده نیست.
 
 برای نمایش عمومی، از پایگاه جداگانه با داده‌های نمونه استفاده کنید: صفحه‌های مدیریتی این پروژه ورود کاربری ندارند. برای ساخت پایگاه نمونه، چهار اسکریپت `database/Scripts/` را روی یک SQL Server آزمایشی تازه اجرا کنید و اطلاعات اتصال را در مخزن ذخیره نکنید.
+
+## نسخهٔ دوم نمایشی با Supabase
+
+نسخهٔ دوم و نمایشی سایت در [`TrafficViolation.Supabase/`](TrafficViolation.Supabase/) قرار دارد و **نسخهٔ اصلی نیست**. این نسخه همان امکانات را دارد، اما به‌جای SQL Server با **Npgsql** به پایگاه آنلاین **Supabase / PostgreSQL** در اسکیمای `traffic` وصل می‌شود. کد و پایگاه اصلی پروژه تغییری نکرده‌اند.
+
+برای اجرای محلی نسخهٔ دوم، `Database__ConnectionString` را با رشتهٔ اتصال Supabase تنظیم کنید و سپس (پورت `5068`):
+
+```powershell
+dotnet run --project .\TrafficViolation.Supabase\TrafficViolation.Supabase.csproj --launch-profile http
+```
+
+راهنمای کامل اتصال و استقرار جداگانه روی Vercel در [`TrafficViolation.Supabase/README.md`](TrafficViolation.Supabase/README.md) و [`supabase/README.md`](supabase/README.md) آمده است. برای Vercel، در یک پروژهٔ جداگانه Root Directory را روی `TrafficViolation.Supabase` بگذارید و `Database__ConnectionString` را در Environment Variables همان پروژه قرار دهید. رمز پایگاه داده را در مخزن یا فایل‌های عمومی قرار ندهید.

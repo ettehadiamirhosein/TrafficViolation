@@ -1,0 +1,156 @@
+@page
+@model PeopleModel
+@{
+    ViewData["Title"] = "مدیریت افراد";
+}
+
+<section class="page-heading">
+    <h1 class="page-title mb-2">مدیریت افراد</h1>
+    <p class="page-description mb-0">
+        ثبت شخص جدید، جستجو بر اساس کد ملی و ویرایش نام، نام خانوادگی و تصویر شخص.
+    </p>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success app-alert" role="status">@Model.SuccessMessage</div>
+}
+
+@if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger app-alert" role="alert">
+        <div class="fw-bold mb-1">لطفاً موارد زیر را بررسی کنید:</div>
+        <ul class="mb-0">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<section class="panel-card mb-4">
+    <h2 class="panel-title">جستجوی شخص</h2>
+    <p class="panel-subtitle">کد ملی ۱۰ رقمی را وارد کنید تا اطلاعات و تصویر شخص نمایش داده شود.</p>
+    <form method="get" asp-page="/People" class="row g-3 align-items-end">
+        <div class="col-12 col-sm-8 col-lg-6">
+            <label class="form-label" for="searchNationalId">کد ملی</label>
+            <input class="form-control" id="searchNationalId" name="nationalId"
+                   value="@Model.SearchedNationalId" inputmode="numeric" maxlength="10"
+                   autocomplete="off" dir="ltr" placeholder="0012345678" />
+        </div>
+        <div class="col-12 col-sm-4 col-lg-auto">
+            <button type="submit" class="btn btn-search w-100">جستجو</button>
+        </div>
+    </form>
+</section>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        @if (Model.FoundPerson is not null)
+        {
+            <section class="panel-card">
+                <h2 class="panel-title">اطلاعات شخص</h2>
+                <p class="panel-subtitle">نام، نام خانوادگی و تصویر ثبت‌شده</p>
+
+                <div class="profile-block mb-4">
+                    <div class="profile-media">
+                        @if (Model.PersonImageDataUrl is not null)
+                        {
+                            <img src="@Model.PersonImageDataUrl" alt="تصویر @Model.FoundPerson.FullName" class="person-image" />
+                        }
+                        else
+                        {
+                            <div class="image-placeholder">
+                                <span>بدون تصویر</span>
+                            </div>
+                        }
+                    </div>
+
+                    <dl class="info-list mb-0">
+                        <dt>کد ملی</dt>
+                        <dd><bdi class="mono-ltr" dir="ltr">@Model.FoundPerson.NationalId</bdi></dd>
+                        <dt>نام</dt>
+                        <dd>@Model.FoundPerson.FirstName</dd>
+                        <dt>نام خانوادگی</dt>
+                        <dd>@Model.FoundPerson.LastName</dd>
+                    </dl>
+                </div>
+
+                <form method="post" asp-page-handler="Update" enctype="multipart/form-data" class="border-top pt-4">
+                    <h3 class="form-section-title">ویرایش اطلاعات</h3>
+                    <input type="hidden" asp-for="EditInput.NationalId" />
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" asp-for="EditInput.FirstName">نام</label>
+                            <input class="form-control" asp-for="EditInput.FirstName" maxlength="50" autocomplete="off" />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" asp-for="EditInput.LastName">نام خانوادگی</label>
+                            <input class="form-control" asp-for="EditInput.LastName" maxlength="50" autocomplete="off" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="EditInput.ImageFile">تصویر جدید (اختیاری)</label>
+                            <input class="form-control" asp-for="EditInput.ImageFile" type="file"
+                                   accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" aria-describedby="edit-image-help" />
+                            <div class="form-text" id="edit-image-help">
+                                حداکثر حجم ۲ مگابایت؛ فرمت‌های JPEG، PNG و GIF. اگر فایلی انتخاب نشود، تصویر فعلی حفظ می‌شود.
+                            </div>
+                        </div>
+                    </div>
+
+                     <button type="submit" class="btn btn-edit mt-3">ذخیره تغییرات</button>
+                </form>
+            </section>
+        }
+        else if (Model.SearchedNationalId is null)
+        {
+            <section class="panel-card">
+                <h2 class="panel-title">اطلاعات شخص</h2>
+                <div class="empty-state mt-3">
+                    برای مشاهده یا ویرایش اطلاعات، کد ملی شخص را جستجو کنید.
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="panel-card">
+            <h2 class="panel-title">ثبت شخص جدید</h2>
+            <p class="panel-subtitle">اطلاعات شخص جدید را وارد کنید؛ کد ملی پس از ثبت قابل تغییر نیست.</p>
+
+            <form method="post" asp-page-handler="Register" enctype="multipart/form-data" class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" asp-for="RegisterInput.NationalId">
+                        کد ملی <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.NationalId" inputmode="numeric"
+                           maxlength="10" autocomplete="off" dir="ltr" placeholder="0012345678" aria-describedby="register-national-id-help" />
+                    <div class="form-text" id="register-national-id-help">دقیقاً ۱۰ رقم؛ صفرهای ابتدایی حفظ می‌شوند.</div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="RegisterInput.FirstName">
+                        نام <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.FirstName" maxlength="50" autocomplete="off" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="RegisterInput.LastName">
+                        نام خانوادگی <span class="required-mark">*</span>
+                    </label>
+                    <input class="form-control" asp-for="RegisterInput.LastName" maxlength="50" autocomplete="off" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" asp-for="RegisterInput.ImageFile">تصویر (اختیاری)</label>
+                    <input class="form-control" asp-for="RegisterInput.ImageFile" type="file"
+                           accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif" aria-describedby="register-image-help" />
+                    <div class="form-text" id="register-image-help">فقط JPEG، PNG یا GIF؛ حداکثر ۲ مگابایت.</div>
+                </div>
+                <div class="col-12 d-grid">
+                    <button type="submit" class="btn btn-brand">ثبت شخص</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>

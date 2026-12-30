@@ -1,0 +1,24 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "خطا";
+}
+
+<section class="page-heading">
+    <p class="eyebrow mb-2">خطا</p>
+    <h1 class="page-title mb-2">مشکلی در پردازش درخواست رخ داد</h1>
+    <p class="page-description mb-0">
+        لطفاً دوباره تلاش کنید. اگر مشکل ادامه داشت، وضعیت سرور و پایگاه داده را بررسی کنید.
+    </p>
+</section>
+
+<section class="placeholder-card">
+    @if (Model.ShowRequestId)
+    {
+        <p class="mb-3">
+            <strong>شناسه درخواست:</strong>
+            <code>@Model.RequestId</code>
+        </p>
+    }
+    <a class="btn btn-brand" asp-page="/Index">بازگشت به داشبورد</a>
+</section>

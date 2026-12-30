@@ -38,7 +38,7 @@
 اطلاعات اتصال از داشبورد Supabase (بخش **Connect**) یا فایل موقت رمز در همین کامپیوتر تهیه می‌شود. قالب رشتهٔ اتصال Npgsql برای Transaction Pooler:
 
 ```text
-Host=aws-0-eu-central-1.pooler.supabase.com;Port=6543;Database=postgres;Username=postgres.<project-ref>;Password=<db-password>;SSL Mode=Require;Trust Server Certificate=true;Max Auto Prepare=0
+Host=aws-0-eu-central-1.pooler.supabase.com;Port=6543;Database=postgres;Username=postgres.<project-ref>;Password=<db-password>;SSL Mode=Require;Trust Server Certificate=true;No Reset On Close=true;Max Auto Prepare=0
 ```
 
-برای Vercel این رشته باید در Environment Variables با نام `Database__ConnectionString` قرار بگیرد، اما **کد فعلی وب‌سایت با `Microsoft.Data.SqlClient` نوشته شده و به SQL Server وصل است**. اجرای سایت روی Vercel با این پایگاه، بدون تغییر کد فعلی ممکن نیست و به یک نسخهٔ جداگانه از برنامه با Npgsql نیاز دارد. فایل‌های این پوشه فقط پایگاه دادهٔ دوم را تعریف و مستند می‌کنند.
+برای Vercel این رشته باید در Environment Variables با نام `Database__ConnectionString` قرار بگیرد. **نسخهٔ اصلی وب‌سایت در `TrafficViolation.Web/` با `Microsoft.Data.SqlClient` نوشته شده و به SQL Server وصل است**؛ نسخهٔ دوم و نمایشی متصل به Supabase در [`../TrafficViolation.Supabase/`](../TrafficViolation.Supabase/) قرار دارد. فایل‌های این پوشه پایگاه دادهٔ دوم را تعریف و مستند می‌کنند و کد نسخهٔ اصلی را تغییر نمی‌دهند.
