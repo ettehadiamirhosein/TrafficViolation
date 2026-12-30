@@ -4,6 +4,12 @@
 
 این نسخه برای نمایش عمومی سایت با پایگاه دادهٔ آنلاین **Supabase / PostgreSQL** ساخته شده است. صفحات، فرم‌ها، اعتبارسنجی‌ها و پیام‌ها همان نسخهٔ اصلی‌اند؛ فقط لایهٔ اتصال و دستورهای SQL با **Npgsql 10** و اسکیمای `traffic` در Supabase بازنویسی شده‌اند. در رابط کاربری هم یک نوار زرد «نسخهٔ دوم — نمایشی» اضافه شده تا با نسخهٔ اصلی اشتباه نشود.
 
+## نمایش آنلاین
+
+نسخهٔ نمایشی روی Vercel مستقر شده و از این نشانی در دسترس است: <https://traffic-violation-supabase.vercel.app>
+
+پروژهٔ Vercel با نام `traffic-violation-supabase` ساخته شده، Framework آن روی `container` و Root Directory آن روی `TrafficViolation.Supabase` تنظیم شده و متغیر `Database__ConnectionString` در Environment Variables قرار دارد.
+
 ## پیش‌نیازها
 
 - ‎.NET 10 SDK
@@ -29,7 +35,7 @@ dotnet run --project .\TrafficViolation.Supabase\TrafficViolation.Supabase.cspro
 
 ## استقرار در Vercel (پروژهٔ جداگانه)
 
-این پوشه `Dockerfile` و `.dockerignore` مستقل خود را دارد و روی پورت `80` اجرا می‌شود. در Vercel یک پروژهٔ جدید بسازید، مخزن را وصل کنید و **Root Directory** را روی `TrafficViolation.Supabase` بگذارید. سپس در Environment Variables متغیر `Database__ConnectionString` را با رشتهٔ اتصال واقعی Supabase تنظیم کنید.
+این پوشه `Dockerfile` و `.dockerignore` مستقل خود را دارد و روی پورت `80` اجرا می‌شود. پروژهٔ Vercel با نام `traffic-violation-supabase` ساخته شده، Framework آن روی `container` و **Root Directory** آن روی `TrafficViolation.Supabase` تنظیم شده و متغیر `Database__ConnectionString` در Environment Variables آن قرار دارد. استقرار فعلی با Vercel CLI از پوشهٔ `TrafficViolation.Supabase` انجام شده است. برای استقرار خودکار با هر push، مخزن GitHub را در تنظیمات Git همان پروژهٔ Vercel وصل کنید.
 
 این پروژه کاملاً از پروژهٔ اصلی (ریشهٔ مخزن با SQL Server) جداست. برای نمایش عمومی فقط از داده‌های نمونه استفاده کنید و توجه داشته باشید صفحه‌های مدیریتی ورود کاربری ندارند؛ رمز پایگاه داده را در GitHub، کد کلاینت یا فایل‌های عمومی قرار ندهید.
 

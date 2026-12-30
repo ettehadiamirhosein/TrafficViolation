@@ -44,4 +44,4 @@ dotnet run --project .\TrafficViolation.Web\TrafficViolation.Web.csproj --launch
 dotnet run --project .\TrafficViolation.Supabase\TrafficViolation.Supabase.csproj --launch-profile http
 ```
 
-راهنمای کامل اتصال و استقرار جداگانه روی Vercel در [`TrafficViolation.Supabase/README.md`](TrafficViolation.Supabase/README.md) و [`supabase/README.md`](supabase/README.md) آمده است. برای Vercel، در یک پروژهٔ جداگانه Root Directory را روی `TrafficViolation.Supabase` بگذارید و `Database__ConnectionString` را در Environment Variables همان پروژه قرار دهید. رمز پایگاه داده را در مخزن یا فایل‌های عمومی قرار ندهید.
+راهنمای کامل اتصال و استقرار جداگانه روی Vercel در [`TrafficViolation.Supabase/README.md`](TrafficViolation.Supabase/README.md) و [`supabase/README.md`](supabase/README.md) آمده است. نسخهٔ نمایشی اکنون روی Vercel در نشانی <https://traffic-violation-supabase.vercel.app> در دسترس است؛ پروژهٔ Vercel با Root Directory برابر `TrafficViolation.Supabase` و متغیر `Database__ConnectionString` در Environment Variables تنظیم شده است. رمز پایگاه داده را در مخزن یا فایل‌های عمومی قرار ندهید.
