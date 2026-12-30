@@ -11,7 +11,8 @@
 | [`database/Queries/`](database/Queries/) | یک فایل SQL برای هر یک از پنج خواستهٔ پروژه |
 | [`docs/`](docs/) | مستندات طراحی پایگاه داده |
 | [`phase5-screenshots/`](phase5-screenshots/) | تصاویر واقعی رابط کاربری |
-| [`TrafficViolation-Final-Report.docx`](TrafficViolation-Final-Report.docx) | گزارش نهایی Word و شواهد آزمون |
+| [`گزارش نهایی پروژه.pdf`](<گزارش نهایی پروژه.pdf>) | گزارش نهایی پروژه (PDF) شامل طراحی پایگاه داده، نمودار ERD، نرمال‌سازی، شواهد آزمون و پیوست‌ها |
+| [`TrafficViolation-Final-Report.docx`](TrafficViolation-Final-Report.docx) | منبع Word گزارش نهایی و شواهد آزمون |
 
 ## اجرای محلی
 
